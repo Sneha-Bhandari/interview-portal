@@ -4,8 +4,8 @@ import { HiOutlineHome, HiOutlineCalendar, HiOutlineUsers, HiOutlineCog } from '
 
 export const navItems = [
   { label: 'Dashboard', to: '/', icon: HiOutlineHome },
-  { label: 'Interviews', to: '/interviews', icon: HiOutlineCalendar },
-  { label: 'Candidates', to: '/candidates', icon: HiOutlineUsers },
+  { label: 'Agent View', to: '/agent-view', icon: HiOutlineCalendar },
+  { label: 'Officer View', to: '/officer-view', icon: HiOutlineUsers },
   { label: 'Settings', to: '/settings', icon: HiOutlineCog },
 ];
 

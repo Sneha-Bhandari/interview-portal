@@ -1,13 +1,14 @@
-import React from 'react';
 import { Route, Routes } from 'react-router-dom';
-import Home from './components/pages/Home';
 import Layout from './components/Hoc/Layout';
+import AgentForm from './components/Page Component/Agent/AgentForm';
+import Dashboard from './components/pages/Dashboard';
 
 function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Dashboard />} />
+         <Route path="/agent-view" element={<AgentForm />} />
       </Route>
     </Routes>
   );
