@@ -22,9 +22,18 @@ const DeleteConfirmation = ({
     try {
       setLoading(true);
 
-      const baseURL = import.meta.env.VITE_API_URL;
+      // Use the same environment variable as your other API hooks
+      const baseURL = import.meta.env.VITE_API_BASE_URL;
 
-      await axios.delete(`${baseURL}/${deleteUrl}`, {
+      if (!baseURL) {
+        throw new Error('VITE_API_BASE_URL is not defined. Check your .env file.');
+      }
+
+      const endpoint = `${baseURL.replace(/\/+$/, '')}/${deleteUrl.replace(/^\/+/, '')}`;
+
+      console.log('DELETE API URL:', endpoint);
+
+      await axios.delete(endpoint, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('token')}`,
         },
@@ -39,7 +48,7 @@ const DeleteConfirmation = ({
       console.error('Delete error:', error);
 
       toast.error(
-        error.response?.data?.message || 'Failed to delete item'
+        error.response?.data?.message || error.message || 'Failed to delete item'
       );
 
       onError?.(error);
@@ -53,12 +62,9 @@ const DeleteConfirmation = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-
       <div className="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
 
-        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-
           <h3 className="text-lg font-semibold text-gray-800">
             {title}
           </h3>
@@ -71,12 +77,9 @@ const DeleteConfirmation = ({
           >
             <FaTimes />
           </button>
-
         </div>
 
-        {/* Content */}
         <div className="p-6 text-center">
-
           <div className="w-16 h-16 mx-auto rounded-full bg-red-50 flex items-center justify-center mb-4">
             <FaTrash className="text-2xl text-red-500" />
           </div>
@@ -88,12 +91,9 @@ const DeleteConfirmation = ({
           <p className="text-sm text-gray-500 leading-relaxed">
             {message}
           </p>
-
         </div>
 
-        {/* Footer */}
         <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex gap-3">
-
           <button
             type="button"
             onClick={onClose}
@@ -121,7 +121,6 @@ const DeleteConfirmation = ({
               </>
             )}
           </button>
-
         </div>
 
       </div>
