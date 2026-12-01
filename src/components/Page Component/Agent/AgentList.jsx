@@ -7,9 +7,9 @@ import {
   FaUserGraduate,
 } from 'react-icons/fa';
 
-import useGetData from '../../../../lib/GetDatas';
-import DeleteConfirmation from '../../../Ui/DeleteConfirmation';
 import AgentForm from './AgentForm';
+import useGetData from '../../../lib/GetData';
+import DeleteConfirmation from '../../Ui/DeleteConfirmation';
 
 const AgentList = () => {
   const { data, loading, error, refetch } = useGetData('agents');
