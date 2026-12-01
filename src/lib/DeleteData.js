@@ -9,41 +9,46 @@ const useDeleteData = () => {
   const [err, setError] = useState(null);
   const [response, setResponse] = useState(null);
 
-  const remove = (url, reset) => {
+  const remove = async (url, id, reset) => {
     setLoading(true);
     setError(null);
     setResponse(null);
 
     try {
-      axios
-        .delete(`${API_BASE_URL}/${url}/`, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        })
-        .then((res) => {
-          setResponse(res.data);
-          toast.success("Data deleted successfully!");
-          if (reset) {
-            setTimeout(() => {
-              reset();
-            }, 200);
-          }
-        })
-        .catch((err) => {
-          console.error("Axios DELETE error:", err);
-          toast.error(err.response?.data?.message || "Failed to delete data");
-          setError(err);
-        })
-        .finally(() => {
-          setTimeout(() => {
-            setLoading(false);
-          }, 200);
-        });
-    } catch (err) {
-      console.error("Unexpected DELETE error:", err);
-      toast.error("An unexpected error occurred");
-      setError(err);
+      if (!API_BASE_URL) {
+        throw new Error("VITE_API_BASE_URL is not defined. Check your .env file.");
+      }
+
+      const endpoint = `${API_BASE_URL.replace(/\/+$/, "")}/${url}/${id}`;
+
+      console.log("DELETE API URL:", endpoint);
+
+      const res = await axios.delete(endpoint, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      setResponse(res.data);
+      toast.success("Data deleted successfully!");
+
+      if (reset) {
+        reset();
+      }
+
+      return res.data;
+    } catch (error) {
+      console.error("Axios DELETE error:", error);
+
+      toast.error(
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to delete data"
+      );
+
+      setError(error);
+      throw error;
+    } finally {
       setLoading(false);
     }
   };

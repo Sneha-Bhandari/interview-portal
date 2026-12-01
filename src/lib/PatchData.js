@@ -9,41 +9,39 @@ const usePatchData = () => {
   const [err, setError] = useState(null);
   const [response, setResponse] = useState(null);
 
-  const patch = (url, payload, reset) => {
+  const patch = async (url, id, payload, reset) => {
     setLoading(true);
     setError(null);
     setResponse(null);
 
     try {
-      axios
-        .patch(`${API_BASE_URL}/${url}/`, payload, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        })
-        .then((res) => {
-          setResponse(res.data);
-          toast.success("Data updated successfully!");
-          if (reset) {
-            setTimeout(() => {
-              reset();
-            }, 200);
-          }
-        })
-        .catch((err) => {
-          console.error("Axios PATCH error:", err);
-          toast.error(err.response?.data?.message || "Failed to update data");
-          setError(err);
-        })
-        .finally(() => {
-          setTimeout(() => {
-            setLoading(false);
-          }, 200);
-        });
-    } catch (err) {
-      console.error("Unexpected PATCH error:", err);
-      toast.error("An unexpected error occurred");
-      setError(err);
+      const endpoint = `${API_BASE_URL.replace(/\/+$/, "")}/${url}/${id}`;
+
+      console.log("PATCH API URL:", endpoint);
+      console.log("PATCH Payload:", payload);
+
+      const res = await axios.patch(endpoint, payload, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      setResponse(res.data);
+      toast.success("Data updated successfully!");
+
+      if (reset) {
+        reset();
+      }
+
+      return res.data;
+    } catch (error) {
+      console.error("Axios PATCH error:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to update data"
+      );
+      setError(error);
+      throw error;
+    } finally {
       setLoading(false);
     }
   };

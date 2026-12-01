@@ -1,289 +1,252 @@
 
 import React, { useState } from 'react';
-import {
-  FaEdit,
-  FaTrash,
-  FaPlus,
-  FaUserGraduate,
-} from 'react-icons/fa';
+import { FaEdit, FaTrash, FaPlus } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
 
-import AgentForm from './AgentForm';
 import useGetData from '../../../lib/GetData';
 import DeleteConfirmation from '../../Ui/DeleteConfirmation';
 
 const AgentList = () => {
-  const { data, loading, error, refetch } = useGetData('agents');
+  const navigate = useNavigate();
 
-  const [showForm, setShowForm] = useState(false);
-  const [editingStudent, setEditingStudent] = useState(null);
+  const { data, loading, error, refetch } = useGetData('agent');
+
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [studentToDelete, setStudentToDelete] = useState(null);
 
-  // Edit student
-  const handleEdit = (student) => {
-    setEditingStudent(student);
-    setShowForm(true);
+  const students = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.data)
+      ? data.data
+      : [];
+
+  const handleAdd = () => {
+    navigate('/agent-view/add');
   };
 
-  // Delete student
+  const handleEdit = (student) => {
+    navigate(`/agent-view/edit/${student.id}`);
+  };
+
   const handleDeleteClick = (student) => {
     setStudentToDelete(student);
     setDeleteModalOpen(true);
   };
 
-  // Close form
-  const handleFormClose = () => {
-    setShowForm(false);
-    setEditingStudent(null);
-    refetch();
+  // Close delete confirmation
+  const handleCloseDelete = () => {
+    setDeleteModalOpen(false);
+    setStudentToDelete(null);
   };
 
-  // Loading
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-64">
-        <div className="flex items-center gap-3 text-slate-500 font-medium">
-          <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-600 border-t-transparent"></div>
-          <span>Loading students...</span>
-        </div>
-      </div>
-    );
-  }
-
-  // Error
-  if (error) {
-    return (
-      <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium">
-        Error loading students: {error.message}
-      </div>
-    );
-  }
-
-  // Show form
-  if (showForm) {
-    return (
-      <AgentForm
-        onClose={handleFormClose}
-        editingStudent={editingStudent}
-        refetch={refetch}
-      />
-    );
-  }
-
   return (
-    <div className="w-full">
+    <div className="p-4 md:p-6">
 
       {/* Header */}
-      <div className="px-6 py-4 pt-8">
-        <h3 className="text-lg font-semibold text-gray-800">
-          Students
-        </h3>
-        <p className="text-sm text-gray-500 mt-0.5">
-          Manage all your registered students
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+
+        <div>
+          <h2 className="text-xl font-bold text-primary">
+            Agent Students
+          </h2>
+
+          <p className="text-sm text-gray-500 mt-1">
+            Manage your student information
+          </p>
+        </div>
+
+        <button
+          onClick={handleAdd}
+          className="flex items-center justify-center gap-2 bg-secondary cursor-pointer text-white px-5 py-2.5 rounded-lg transition"
+        >
+          <FaPlus />
+          Add Student
+        </button>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      {/* Loading */}
+      {loading && (
+        <div className="text-center py-10 text-gray-500">
+          Loading students...
+        </div>
+      )}
 
-        <div className="p-6">
+      {/* Error */}
+      {!loading && error && (
+        <div className="bg-red-50 border border-red-200 text-red-600 rounded-lg p-4">
+          Failed to load students. Please check your API endpoint and try again.
 
-          {/* Add Student Button */}
-          <div className="flex justify-end mb-4">
-            <button
-              onClick={() => {
-                setEditingStudent(null);
-                setShowForm(true);
-              }}
-              className="bg-[#0C5333] text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-[#094329] transition shadow-sm"
-            >
-              <FaPlus className="w-4 h-4" />
-              Add Student
-            </button>
-          </div>
+          <button
+            onClick={refetch}
+            className="ml-2 underline font-medium"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
-          {/* Student Table */}
-          {Array.isArray(data) && data.length > 0 ? (
+      {/* Table */}
+      {!loading && !error && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
 
+          {students.length === 0 ? (
+            <div className="py-16 px-4 text-center">
+
+              <div className="text-gray-400 text-5xl mb-4">
+                <FaPlus className="mx-auto" />
+              </div>
+
+              <h3 className="text-lg font-semibold text-gray-700">
+                No students found
+              </h3>
+
+              <p className="text-sm text-gray-500 mt-2">
+                You have not added any students yet.
+              </p>
+
+              <button
+                onClick={handleAdd}
+                className="mt-5 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg transition"
+              >
+                Add Your First Student
+              </button>
+            </div>
+          ) : (
             <div className="overflow-x-auto">
 
-              <table className="w-full text-sm">
+              <table className="w-full text-left">
 
-                <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
-
-                    <th className="text-left py-3 px-4 font-semibold text-gray-600">
-                      S.No
+                <thead className="bg-primary/70 text-white border-b border-gray-200">
+                  <tr>
+                    <th className="px-5 py-4 text-sm font-semibold ">
+                      S.N.
                     </th>
 
-                    <th className="text-left py-3 px-4 font-semibold text-gray-600">
-                      Reference No.
+                    <th className="px-5 py-4 text-sm font-semibold ">
+                      Reference Number
                     </th>
 
-                    <th className="text-left py-3 px-4 font-semibold text-gray-600">
-                      Passport No.
+                    <th className="px-5 py-4 text-sm font-semibold">
+                      Passport Number
                     </th>
 
-                    <th className="text-left py-3 px-4 font-semibold text-gray-600">
-                      Student Name
+                    <th className="px-5 py-4 text-sm font-semibold">
+                      Name
                     </th>
 
-                    <th className="text-left py-3 px-4 font-semibold text-gray-600">
+                    <th className="px-5 py-4 text-sm font-semibold">
                       Country
                     </th>
 
-                    <th className="text-left py-3 px-4 font-semibold text-gray-600">
+                    <th className="px-5 py-4 text-sm font-semibold">
                       University
                     </th>
 
-                    <th className="text-left py-3 px-4 font-semibold text-gray-600">
+                    <th className="px-5 py-4 text-sm font-semibold">
                       Subject
                     </th>
 
-                    <th className="text-left py-3 px-4 font-semibold text-gray-600">
+                    <th className="px-5 py-4 text-sm font-semibold">
                       Date
                     </th>
 
-                    <th className="text-left py-3 px-4 font-semibold text-gray-600">
+                    <th className="px-5 py-4 text-sm font-semibold">
                       Time
                     </th>
 
-                    <th className="text-left py-3 px-4 font-semibold text-gray-600">
+                    <th className="px-5 py-4 text-sm font-semibold  text-center">
                       Actions
                     </th>
-
                   </tr>
                 </thead>
 
-                <tbody>
-                  {data.map((student, index) => (
+                <tbody className="divide-y divide-gray-100">
 
+                  {students.map((student, index) => (
                     <tr
                       key={student.id}
-                      className="border-b border-gray-100 hover:bg-gray-50 transition"
+                      className="hover:bg-gray-50 transition"
                     >
-
-                      <td className="py-3 px-4 text-gray-700">
+                      <td className="px-5 py-4 text-sm text-gray-600">
                         {index + 1}
                       </td>
 
-                      <td className="py-3 px-4 text-gray-700 whitespace-nowrap">
+                      <td className="px-5 py-4 text-sm text-gray-700">
                         {student.referenceNumber || '-'}
                       </td>
 
-                      <td className="py-3 px-4 text-gray-700 whitespace-nowrap">
+                      <td className="px-5 py-4 text-sm text-gray-700">
                         {student.passportNumber || '-'}
                       </td>
 
-                      <td className="py-3 px-4 font-medium text-gray-800 whitespace-nowrap">
+                      <td className="px-5 py-4 text-sm font-medium text-gray-800">
                         {student.name || '-'}
                       </td>
 
-                      <td className="py-3 px-4 text-gray-600">
+                      <td className="px-5 py-4 text-sm text-gray-700">
                         {student.country || '-'}
                       </td>
 
-                      <td className="py-3 px-4 text-gray-600">
+                      <td className="px-5 py-4 text-sm text-gray-700">
                         {student.university || '-'}
                       </td>
 
-                      <td className="py-3 px-4 text-gray-600">
+                      <td className="px-5 py-4 text-sm text-gray-700">
                         {student.subject || '-'}
                       </td>
 
-                      <td className="py-3 px-4 text-gray-600 whitespace-nowrap">
+                      <td className="px-5 py-4 text-sm text-gray-700">
                         {student.pickatime?.date || '-'}
                       </td>
 
-                      <td className="py-3 px-4 text-gray-600 whitespace-nowrap">
+                      <td className="px-5 py-4 text-sm text-gray-700">
                         {student.pickatime?.time || '-'}
                       </td>
 
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2">
+                      {/* Actions */}
+                      <td className="px-5 py-4">
+                        <div className="flex items-center justify-center gap-3">
 
                           <button
                             onClick={() => handleEdit(student)}
-                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
-                            title="Edit"
+                            title="Edit Student"
+                            className="text-blue-600 hover:text-blue-800 transition"
                           >
-                            <FaEdit className="w-4 h-4" />
+                            <FaEdit size={17} />
                           </button>
 
                           <button
                             onClick={() => handleDeleteClick(student)}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
-                            title="Delete"
+                            title="Delete Student"
+                            className="text-red-500 hover:text-red-700 transition"
                           >
-                            <FaTrash className="w-4 h-4" />
+                            <FaTrash size={16} />
                           </button>
 
                         </div>
                       </td>
-
                     </tr>
-
                   ))}
+
                 </tbody>
-
               </table>
-
             </div>
-
-          ) : (
-
-            /* Empty State */
-            <div className="text-center py-16">
-
-              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gray-100 flex items-center justify-center">
-                <FaUserGraduate className="text-3xl text-gray-400" />
-              </div>
-
-              <h3 className="text-base font-semibold text-gray-700">
-                No Students Found
-              </h3>
-
-              <p className="text-gray-500 text-sm mt-1">
-                You haven't added any students yet.
-              </p>
-
-              <button
-                onClick={() => {
-                  setEditingStudent(null);
-                  setShowForm(true);
-                }}
-                className="mt-4 text-[#0C5333] font-medium hover:underline"
-              >
-                Add your first student
-              </button>
-
-            </div>
-
           )}
-
         </div>
-      </div>
+      )}
 
       {/* Delete Confirmation */}
       <DeleteConfirmation
         isOpen={deleteModalOpen}
-        onClose={() => {
-          setDeleteModalOpen(false);
-          setStudentToDelete(null);
-        }}
-        deleteUrl={`agents/${studentToDelete?.id}`}
+        onClose={handleCloseDelete}
+        deleteUrl={`agent/${studentToDelete?.id}`}
         itemName={studentToDelete?.name || 'student'}
         onSuccess={() => {
           refetch();
-          setDeleteModalOpen(false);
-          setStudentToDelete(null);
-        }}
-        onError={(err) => {
-          console.error('Delete error:', err);
+          handleCloseDelete();
         }}
         title="Delete Student"
-        message="Are you sure you want to delete this student?"
-        confirmButtonText="Yes, Delete"
-        cancelButtonText="Cancel"
+        message={`Are you sure you want to delete ${studentToDelete?.name || 'this student'}? This action cannot be undone.`}
       />
 
     </div>

@@ -9,41 +9,46 @@ const usePostData = () => {
   const [err, setError] = useState(null);
   const [response, setResponse] = useState(null);
 
-  const post = (url, payload, reset) => {
+  const post = async (url, payload, reset) => {
     setLoading(true);
     setError(null);
     setResponse(null);
 
     try {
-      axios
-        .post(`${API_BASE_URL}/${url}/`, payload, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        })
-        .then((res) => {
-          setResponse(res.data);
-          toast.success("Data added successfully!");
-          if (reset) {
-            setTimeout(() => {
-              reset();
-            }, 200);
-          }
-        })
-        .catch((err) => {
-          console.error("Axios POST error:", err);
-          toast.error(err.response?.data?.message || "Failed to submit data");
-          setError(err);
-        })
-        .finally(() => {
-          setTimeout(() => {
-            setLoading(false);
-          }, 200);
-        });
-    } catch (err) {
-      console.error("Unexpected POST error:", err);
-      toast.error("An unexpected error occurred");
-      setError(err);
+      // Remove extra slashes
+      const endpoint = `${API_BASE_URL.replace(/\/+$/, "")}/${url.replace(/^\/+|\/+$/g, "")}`;
+
+      console.log("POST API URL:", endpoint);
+      console.log("POST Payload:", payload);
+
+      const res = await axios.post(endpoint, payload, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      setResponse(res.data);
+
+      toast.success("Data added successfully!");
+
+      if (reset) {
+        reset();
+      }
+
+      return res.data;
+
+    } catch (error) {
+      console.error("Axios POST error:", error);
+
+      toast.error(
+        error.response?.data?.message || "Failed to submit data"
+      );
+
+      setError(error);
+
+      throw error;
+
+    } finally {
       setLoading(false);
     }
   };
