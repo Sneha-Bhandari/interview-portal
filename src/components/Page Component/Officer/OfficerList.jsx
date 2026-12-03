@@ -87,7 +87,7 @@ const OfficerList = () => {
           <div className="overflow-x-auto w-full mb-4">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#e8f0ed] text-slate-800 text-xs uppercase tracking-wider">
+                <tr className="bg-primary text-white text-xs uppercase tracking-wider">
                   <th className="py-3 px-3 font-bold rounded-l-lg">Ref no.</th>
                   <th className="py-3 px-3 font-bold">Student</th>
                   <th className="py-3 px-3 font-bold">Passport</th>
@@ -107,7 +107,7 @@ const OfficerList = () => {
                       setDecision(""); 
                       setFeedback(""); 
                     }}
-                    className="cursor-pointer transition-colors hover:bg-slate-50"
+                    className="cursor-pointer transition-colors hover:bg-slate-50  border-b border-primary/20"
                   >
                     <td className="py-4 px-3 text-sm font-bold text-slate-900 whitespace-pre-wrap">{row.refNo}</td>
                     <td className="py-4 px-3 text-sm text-slate-700">{row.student}</td>
@@ -134,7 +134,7 @@ const OfficerList = () => {
 
       {/* POPUP MODAL - Made Smaller, No Highlight Backgrounds */}
       {selectedBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/10 backdrop-blur-sm p-4">
           <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden">
             
             {/* Modal Content Container */}
