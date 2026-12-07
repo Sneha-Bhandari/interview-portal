@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowRight,
   TrendingUp,
+  Clock3,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -119,14 +120,15 @@ const recentInterviews = [
 ];
 
 const statusStyles = {
-  Upcoming: "bg-blue-50 text-blue-700",
-  Completed: "bg-emerald-50 text-emerald-700",
-  "Not Joined": "bg-red-50 text-red-700",
-  Cancelled: "bg-gray-100 text-gray-600",
+  Upcoming: "bg-blue-50 text-blue-700 ring-1 ring-blue-100",
+  Completed: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100",
+  "Not Joined": "bg-red-50 text-red-700 ring-1 ring-red-100",
+  Cancelled: "bg-gray-100 text-gray-600 ring-1 ring-gray-200",
 };
 
 const Dashboard = ({ role = "agent" }) => {
   const isOfficer = role.toLowerCase() === "officer";
+
   const interviews = isOfficer
     ? upcomingInterviews
     : upcomingInterviews.filter(
@@ -139,203 +141,224 @@ const Dashboard = ({ role = "agent" }) => {
         (item) => item.agent === "Sunrise Education"
       );
 
+  const statusData = [
+    { label: "Completed", value: 98, color: "bg-emerald-500", percent: 63 },
+    { label: "Upcoming", value: 28, color: "bg-blue-500", percent: 18 },
+    { label: "Not Joined", value: 18, color: "bg-red-500", percent: 12 },
+    { label: "Cancelled", value: 12, color: "bg-gray-400", percent: 7 },
+  ];
+
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-4">
-      <div className="mb-7">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800 md:text-2xl">
+    <div className="min-h-screen bg-[#f7f9fc] p-4 md:p-6 lg:p-7">
+
+      {/* HEADER */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 className="text-xl font-bold tracking-tight text-gray-800 md:text-2xl">
               Dashboard Overview
             </h1>
 
-            <p className="mt-2 text-sm text-gray-500">
-              Welcome back! Here's an overview of interview activities.
-            </p>
-          </div>
+          <p className=" text-sm text-gray-500">
+            Welcome back! Here's an overview of interview activities.
+          </p>
+        </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5">
-            <TrendingUp size={18} className="text-emerald-600" />
-            <span className="text-sm font-medium text-gray-700">
-              Interview Management
-            </span>
-          </div>
+        <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-sm">
+          <TrendingUp size={17} className="text-[#05665A]" />
+          <span className="text-xs font-semibold text-gray-600">
+            Interview Management
+          </span>
         </div>
       </div>
 
-      {/* STATISTICS */}
-
-      <div className="mb-7 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      {/* STATISTICS CARDS */}
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((item, index) => {
           const Icon = item.icon;
 
           return (
             <div
               key={index}
-              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+              className="group rounded-xl border border-gray-200/80 bg-white px-4 py-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-md"
             >
               <div className="flex items-center justify-between">
-                <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${item.bg}`}>
-                  <Icon size={23} className={item.color} />
+                <div
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${item.bg}`}
+                >
+                  <Icon size={19} className={item.color} />
                 </div>
 
-                <span className="text-xs font-medium text-gray-400">
+                <span className="text-[10px] font-medium uppercase tracking-wider text-gray-400">
                   Overview
                 </span>
               </div>
 
-              <h3 className="mt-5 text-sm font-medium text-gray-500">
-                {item.title}
-              </h3>
+              <div className="mt-3">
+                <p className="text-xs font-medium text-gray-500">
+                  {item.title}
+                </p>
 
-              <p className="mt-1 text-3xl font-bold text-gray-800">
-                {item.value}
-              </p>
+                <div className="mt-0.5 flex items-end justify-between">
+                  <h3 className="text-2xl font-bold tracking-tight text-gray-800">
+                    {item.value}
+                  </h3>
+                </div>
 
-              <p className="mt-2 text-xs text-gray-400">
-                {item.description}
-              </p>
+                <p className="mt-0.5 text-[11px] text-gray-400">
+                  {item.description}
+                </p>
+              </div>
             </div>
           );
         })}
       </div>
 
-      {/* INTERVIEW SCHEDULE */}
-
-      <div className="mb-7 rounded-xl border border-gray-200 bg-white shadow-sm">
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-5">
+      <div className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
           <div>
-            <h2 className="text-lg font-bold text-gray-800">
+            <h2 className="text-base font-bold text-gray-800">
               Upcoming Interview Schedule
             </h2>
-
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-xs text-gray-500">
               Overview of scheduled student interviews.
             </p>
           </div>
 
           <Link
             to={isOfficer ? "/officer-view" : "/agent-view"}
-            className="flex items-center gap-2 text-sm font-semibold text-[#05665A] hover:text-[#03473E]"
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-[#05665A] transition hover:bg-emerald-50"
           >
             View All
-            <ArrowRight size={16} />
+            <ArrowRight size={15} />
           </Link>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-212.5 text-left">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-5 py-4 text-xs font-semibold uppercase text-gray-500">
-                  Reference No.
-                </th>
-                <th className="px-5 py-4 text-xs font-semibold uppercase text-gray-500">
-                  Student
-                </th>
-                <th className="px-5 py-4 text-xs font-semibold uppercase text-gray-500">
-                  University
-                </th>
-                <th className="px-5 py-4 text-xs font-semibold uppercase text-gray-500">
-                  Subject
-                </th>
-                {isOfficer && (
-                  <th className="px-5 py-4 text-xs font-semibold uppercase text-gray-500">
-                    Agent
+          <table className="w-full min-w-212 text-left">
+            <thead>
+              <tr className="bg-gray-50/80">
+                {[
+                  "Reference No.",
+                  "Student",
+                  "University",
+                  "Subject",
+                  ...(isOfficer ? ["Agent"] : []),
+                  "Date & Time",
+                  "Status",
+                ].map((heading) => (
+                  <th
+                    key={heading}
+                    className="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-500"
+                  >
+                    {heading}
                   </th>
-                )}
-                <th className="px-5 py-4 text-xs font-semibold uppercase text-gray-500">
-                  Date & Time
-                </th>
-                <th className="px-5 py-4 text-xs font-semibold uppercase text-gray-500">
-                  Status
-                </th>
+                ))}
               </tr>
             </thead>
 
             <tbody className="divide-y divide-gray-100">
               {interviews.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50">
-                  <td className="px-5 py-4 text-sm font-semibold text-[#05665A]">
+                <tr
+                  key={item.id}
+                  className="transition hover:bg-gray-50/70"
+                >
+                  <td className="whitespace-nowrap px-5 py-3.5 text-xs font-bold text-[#05665A]">
                     {item.id}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-3.5">
                     <p className="text-sm font-semibold text-gray-800">
                       {item.student}
                     </p>
-                    <p className="mt-1 text-xs text-gray-400">
+                    <p className="mt-0.5 text-[11px] text-gray-400">
                       {item.country}
                     </p>
                   </td>
 
-                  <td className="px-5 py-4 text-sm text-gray-600">
+                  <td className="whitespace-nowrap px-5 py-3.5 text-xs text-gray-600">
                     {item.university}
                   </td>
 
-                  <td className="px-5 py-4 text-sm text-gray-600">
+                  <td className="whitespace-nowrap px-5 py-3.5 text-xs text-gray-600">
                     {item.subject}
                   </td>
 
                   {isOfficer && (
-                    <td className="px-5 py-4 text-sm text-gray-600">
+                    <td className="whitespace-nowrap px-5 py-3.5 text-xs text-gray-600">
                       {item.agent}
                     </td>
                   )}
 
-                  <td className="px-5 py-4">
-                    <p className="text-sm text-gray-700">{item.date}</p>
-                    <p className="mt-1 text-xs text-gray-400">{item.time}</p>
+                  <td className="whitespace-nowrap px-5 py-3.5">
+                    <p className="text-xs font-medium text-gray-700">
+                      {item.date}
+                    </p>
+                    <p className="mt-0.5 flex items-center gap-1 text-[11px] text-gray-400">
+                      <Clock3 size={11} />
+                      {item.time}
+                    </p>
                   </td>
 
-                  <td className="px-5 py-4">
-                    <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusStyles[item.status]}`}>
+                  <td className="whitespace-nowrap px-5 py-3.5">
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusStyles[item.status]}`}
+                    >
                       {item.status}
                     </span>
                   </td>
                 </tr>
               ))}
+
+              {interviews.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={isOfficer ? 7 : 6}
+                    className="px-5 py-10 text-center text-sm text-gray-400"
+                  >
+                    No upcoming interviews found.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
       </div>
 
       {/* BOTTOM SECTION */}
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
 
         {/* STATUS OVERVIEW */}
-
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <h2 className="text-lg font-bold text-gray-800">
-            Interview Status Overview
-          </h2>
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-gray-800">
+                Interview Status Overview
+              </h2>
+              <p className="mt-1 text-xs text-gray-500">
+                Summary of interview booking statuses.
+              </p>
+            </div>
 
-          <p className="mt-1 text-sm text-gray-500">
-            Summary of interview booking statuses.
-          </p>
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50">
+              <TrendingUp size={18} className="text-[#05665A]" />
+            </div>
+          </div>
 
           <div className="mt-6 space-y-5">
-            {[
-              { label: "Completed", value: 98, color: "bg-emerald-500", percent: 63 },
-              { label: "Upcoming", value: 28, color: "bg-blue-500", percent: 18 },
-              { label: "Not Joined", value: 18, color: "bg-red-500", percent: 12 },
-              { label: "Cancelled", value: 12, color: "bg-gray-400", percent: 7 },
-            ].map((item) => (
+            {statusData.map((item) => (
               <div key={item.label}>
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-600">
+                  <span className="text-xs font-medium text-gray-600">
                     {item.label}
                   </span>
-
-                  <span className="text-sm font-semibold text-gray-800">
+                  <span className="text-xs font-bold text-gray-800">
                     {item.value}
                   </span>
                 </div>
 
                 <div className="h-2 overflow-hidden rounded-full bg-gray-100">
                   <div
-                    className={`h-full rounded-full ${item.color}`}
+                    className={`h-full rounded-full transition-all duration-500 ${item.color}`}
                     style={{ width: `${item.percent}%` }}
                   />
                 </div>
@@ -345,31 +368,31 @@ const Dashboard = ({ role = "agent" }) => {
         </div>
 
         {/* RECENT INTERVIEWS */}
-
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-gray-800">
+              <h2 className="text-base font-bold text-gray-800">
                 Recent Interviews
               </h2>
-
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-xs text-gray-500">
                 Recently updated interview records.
               </p>
             </div>
 
-            <ClipboardList size={22} className="text-gray-400" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50">
+              <ClipboardList size={18} className="text-blue-600" />
+            </div>
           </div>
 
-          <div className="mt-5 space-y-4">
+          <div className="mt-5 space-y-1">
             {recent.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-3 border-b border-gray-100 pb-4 last:border-0"
+                className="flex items-center justify-between gap-3 rounded-lg px-2 py-3 transition hover:bg-gray-50"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-[#05665A]">
-                    <Users size={19} />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-[#05665A]">
+                    <Users size={17} />
                   </div>
 
                   <div className="min-w-0">
@@ -377,23 +400,37 @@ const Dashboard = ({ role = "agent" }) => {
                       {item.student}
                     </p>
 
-                    <p className="mt-1 text-xs text-gray-400">
+                    <p className="mt-1 truncate text-[11px] text-gray-400">
                       {item.id} · {item.date}
                     </p>
+
+                    {isOfficer && (
+                      <p className="mt-0.5 truncate text-[11px] text-gray-500">
+                        {item.agent}
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[item.status]}`}>
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusStyles[item.status]}`}
+                >
                   {item.status}
                 </span>
               </div>
             ))}
+
+            {recent.length === 0 && (
+              <p className="py-8 text-center text-sm text-gray-400">
+                No recent interviews found.
+              </p>
+            )}
           </div>
         </div>
       </div>
-
     </div>
   );
 };
 
 export default Dashboard;
+

@@ -1,8 +1,7 @@
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FaEdit, FaTrash, FaPlus } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
-
 import useGetData from '../../../lib/GetData';
 import DeleteConfirmation from '../../Ui/DeleteConfirmation';
 
