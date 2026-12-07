@@ -115,7 +115,7 @@ const AgentList = () => {
 
               <table className="w-full text-left">
 
-                <thead className="bg-primary/70 text-white border-b border-gray-200">
+                <thead className="bg-primary text-white border-b border-gray-200">
                   <tr>
                     <th className="px-5 py-4 text-sm font-semibold ">
                       S.N.

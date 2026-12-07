@@ -1,4 +1,6 @@
 
+import StaffList from './components/Page Component/Staff/StaffList';
+import StaffAgentForm from './components/Page Component/Staff/StaffAgentForm';
 import { Route, Routes, Navigate } from "react-router-dom";
 import Layout from "./components/Hoc/Layout";
 import Dashboard from "./components/pages/Dashboard";
@@ -10,16 +12,20 @@ import ProtectedRoute from "./components/Hoc/ProtectedRoute";
 function App() {
   return (
     <Routes>
-
       <Route path="/login" element={<Login />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
 
           <Route path="/" element={<Dashboard />} />
+            
           <Route path="/agent-view" element={<AgentList />} />
           <Route path="/agent-view/add" element={<AgentForm />} />
           <Route path="/agent-view/edit/:id" element={<AgentForm />} />
+             
+         <Route path="/staff" element={<StaffList />} />
+         <Route path="/staff/agent/add" element={<StaffAgentForm />} />
+         <Route path="/staff/agent/edit/:id" element={<StaffAgentForm />} />
 
         </Route>
       </Route>
