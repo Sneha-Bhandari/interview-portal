@@ -1,11 +1,9 @@
-import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { HiOutlineHome, HiOutlineCalendar, HiOutlineUsers, HiOutlineCog } from 'react-icons/hi';
+import { HiOutlineHome, HiOutlineCalendar, HiOutlineCog } from 'react-icons/hi';
 
 export const navItems = [
   { label: 'Dashboard', to: '/', icon: HiOutlineHome },
   { label: 'Agent View', to: '/agent-view', icon: HiOutlineCalendar },
-  { label: 'Officer View', to: '/officer-view', icon: HiOutlineUsers },
   { label: 'Settings', to: '/settings', icon: HiOutlineCog },
 ];
 
