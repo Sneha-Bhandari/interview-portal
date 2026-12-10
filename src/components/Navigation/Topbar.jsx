@@ -2,13 +2,9 @@
 import {
   HiOutlineMenu,
   HiOutlineSearch,
-  HiOutlineLogout,
 } from "react-icons/hi";
-// import { useNavigate } from "react-router-dom";
-// import toast from "react-hot-toast";
 
 const Topbar = ({ onMenuClick }) => {
-  // const navigate = useNavigate();
 
   const loggedInUser = JSON.parse(
     localStorage.getItem("user") || "null"
@@ -63,7 +59,7 @@ const Topbar = ({ onMenuClick }) => {
             </p>
 
             <p className="text-xs text-gray-500">
-              {loggedInUser?.role || "Admin"}
+              {loggedInUser?.role || ""}
             </p>
           </div>
 
