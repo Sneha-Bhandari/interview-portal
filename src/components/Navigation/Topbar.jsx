@@ -1,24 +1,20 @@
-
 import {
   HiOutlineMenu,
   HiOutlineSearch,
-  HiOutlineLogout,
 } from "react-icons/hi";
-// import { useNavigate } from "react-router-dom";
-// import toast from "react-hot-toast";
+
+import useGetData from "../../lib/GetData";
 
 const Topbar = ({ onMenuClick }) => {
-  // const navigate = useNavigate();
 
-  const loggedInUser = JSON.parse(
-    localStorage.getItem("user") || "null"
-  );
+  const { data, loading, error } = useGetData("auth/me");
 
- 
+  const loggedInUser = data?.data || data?.user || data;
 
   return (
-    <div className="h-full  flex items-center justify-between px-4 md:px-6 bg-white">
+    <div className="h-full flex items-center justify-between px-4 md:px-6 bg-white">
 
+      {/* Left Section */}
       <div className="flex items-center gap-4">
 
         <button
@@ -28,6 +24,7 @@ const Topbar = ({ onMenuClick }) => {
           <HiOutlineMenu size={24} />
         </button>
 
+        {/* Search */}
         <div className="hidden md:flex items-center gap-2 bg-bg border border-border px-3 py-2 rounded-lg">
           <HiOutlineSearch className="text-gray-400" />
 
@@ -40,15 +37,16 @@ const Topbar = ({ onMenuClick }) => {
 
       </div>
 
+      {/* Right Section */}
       <div className="flex items-center gap-3">
 
-        {/* User Profile */}
         <div className="flex items-center gap-3">
 
+          {/* Profile Image */}
           {loggedInUser?.profile?.imageUrl ? (
             <img
               src={loggedInUser.profile.imageUrl}
-              alt={loggedInUser.email}
+              alt="Profile"
               className="h-10 w-10 rounded-full object-cover"
             />
           ) : (
@@ -57,19 +55,22 @@ const Topbar = ({ onMenuClick }) => {
             </div>
           )}
 
+          {/* User Details */}
           <div className="hidden sm:block">
+
             <p className="text-sm font-semibold text-gray-800">
-              {loggedInUser?.email || "User"}
+              {loading
+                ? "Loading..."
+                : loggedInUser?.email || "User"}
             </p>
 
             <p className="text-xs text-gray-500">
               {loggedInUser?.role || "Admin"}
             </p>
+
           </div>
 
         </div>
-
-       
 
       </div>
 
@@ -78,3 +79,4 @@ const Topbar = ({ onMenuClick }) => {
 };
 
 export default Topbar;
+
